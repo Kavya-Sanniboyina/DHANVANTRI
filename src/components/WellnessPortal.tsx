@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -59,8 +59,20 @@ const WellnessPortal = () => {
   const [doshaResult, setDoshaResult] = useState<DoshaResult | null>(null);
   const [programStarted, setProgramStarted] = useState(false);
 
+  useEffect(() => {
+    const savedDosha = localStorage.getItem('ayurveda_dosha_result');
+    if (savedDosha) {
+      setDoshaResult(JSON.parse(savedDosha));
+    }
+    const savedProgram = localStorage.getItem('ayurveda_program_started');
+    if (savedProgram === 'true') {
+      setProgramStarted(true);
+    }
+  }, []);
+
   const handleDoshaComplete = (result: DoshaResult) => {
     setDoshaResult(result);
+    localStorage.setItem('ayurveda_dosha_result', JSON.stringify(result));
     setViewMode('home');
   };
 
@@ -69,6 +81,7 @@ const WellnessPortal = () => {
       setViewMode('quiz');
     } else {
       setProgramStarted(true);
+      localStorage.setItem('ayurveda_program_started', 'true');
       setViewMode('progress');
     }
   };

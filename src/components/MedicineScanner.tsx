@@ -281,6 +281,13 @@ const MedicineScanner = () => {
                 animate={{ opacity: 1, x: 0 }}
                 className="space-y-6"
               >
+                {scanResult.response.error && (
+                  <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-center gap-3 text-destructive">
+                    <AlertTriangle className="shrink-0" size={20} />
+                    <p className="text-sm font-medium">{scanResult.response.error}</p>
+                  </div>
+                )}
+
                 {/* Main Result Card */}
                 <div className="glass-card p-8 rounded-3xl border-l-[6px] border-primary relative overflow-hidden group hover:shadow-lg transition-shadow">
                   <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">

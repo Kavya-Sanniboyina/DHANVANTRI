@@ -52,7 +52,8 @@ class MedicineScannerModel:
         # Try to load ML model if available
         if ML_AVAILABLE:
             try:
-                self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+                self.device = torch.device('cpu')
+                print(f"MedicineScannerModel forcing device: {self.device}")
                 self._load_model()
             except Exception as e:
                 print(f"Could not load ML model: {e}. Using OCR-only mode.")
@@ -93,13 +94,13 @@ class MedicineScannerModel:
                 "name": "Paracetamol",
                 "category": "Pain Reliever",
                 "uses": "Fever, pain relief",
-                "common_names": ["paracetamol", "acetaminophen", "tylenol"]
+                "common_names": ["paracetamol", "acetaminophen", "tylenol", "crocin", "dolo"]
             },
             "ibuprofen": {
                 "name": "Ibuprofen",
                 "category": "NSAID",
                 "uses": "Inflammation, pain, fever",
-                "common_names": ["ibuprofen", "advil", "motrin"]
+                "common_names": ["ibuprofen", "advil", "motrin", "brufen"]
             },
             "amoxicillin": {
                 "name": "Amoxicillin",
@@ -107,13 +108,45 @@ class MedicineScannerModel:
                 "uses": "Bacterial infections",
                 "common_names": ["amoxicillin", "amoxil"]
             },
-            # Add more medicines as needed
+            "citrigen": {
+                "name": "Citrigen",
+                "category": "Allergy Relief",
+                "uses": "Common cold, allergies",
+                "common_names": ["citrigen", "cetirizine"]
+            },
+            "claritin": {
+                "name": "Claritin",
+                "category": "Antihistamine",
+                "uses": "Allergies, sneezing, runny nose",
+                "common_names": ["claritin", "loratadine"]
+            },
+            "loramine": {
+                "name": "Loramine",
+                "category": "Antifungal",
+                "uses": "Skin infections, itching",
+                "common_names": ["loramine"]
+            },
+            "megatin": {
+                "name": "Megatin",
+                "category": "Antibiotic",
+                "uses": "Severe bacterial infections",
+                "common_names": ["megatin"]
+            },
+            "saridon": {
+                "name": "Saridon",
+                "category": "Analgesic",
+                "uses": "Headache, toothache, body pain",
+                "common_names": ["saridon"]
+            }
         }
     
     def _load_model(self):
         """Load trained medicine recognition model"""
-        model_path = 'models/medicine_model_best.pth'
-        labels_path = 'models/medicine_labels.json'
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        model_path = os.path.join(base_dir, 'models', 'medicine_model_final.pth')
+        labels_path = os.path.join(base_dir, 'models', 'medicine_labels.json')
+        
+        print(f"DEBUG: Attempting to load medicine model from: {model_path}")
         
         if not os.path.exists(model_path):
             print(f"Trained model not found at {model_path}. Using OCR-only mode.")
@@ -127,13 +160,20 @@ class MedicineScannerModel:
                     self.label_mapping = json.load(f)
             
             # Load model
-            checkpoint = torch.load(model_path, map_location=self.device)
+            checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
             
             # Create model architecture
             num_classes = len(self.label_mapping) if self.label_mapping else checkpoint.get('num_classes', 10)
             self.model = models.resnet18(weights=None)
             num_features = self.model.fc.in_features
-            self.model.fc = torch.nn.Linear(num_features, num_classes)
+            
+            # MATCH THE ARCHITECTURE FROM train_all.py
+            self.model.fc = torch.nn.Sequential(
+                torch.nn.Dropout(0.3),
+                torch.nn.Linear(num_features, 256),
+                torch.nn.ReLU(),
+                torch.nn.Linear(256, num_classes)
+            )
             
             # Load weights
             if 'model_state_dict' in checkpoint:

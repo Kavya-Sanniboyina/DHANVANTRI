@@ -94,7 +94,7 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             transition={{ delay: 0.5, duration: 0.8 }}
             className="font-display text-4xl md:text-5xl text-warm-white mb-4 tracking-wide sacred-text-glow"
           >
-            धन्वंतरि
+            DHANVANTARI
           </motion.h1>
 
           <motion.p

@@ -15,92 +15,92 @@
   }
 
   :root {
-    /* Black & Green 'Neo-Vedic' Palette */
-    --background: 140 30% 4%;     /* Very deep dark green/black */
-    --foreground: 140 10% 95%;    /* Off-white */
+    /* Light Mode - Vedic Cream & Green Palette */
+    --background: 45 30% 98%;     /* Light Cream */
+    --foreground: 140 30% 5%;     /* Deep Dark Green */
 
-    --card: 140 25% 6%;           /* Slightly lighter than bg */
-    --card-foreground: 140 10% 95%;
+    --card: 0 0% 100%;           /* Pure White */
+    --card-foreground: 140 30% 5%;
 
-    --popover: 140 25% 6%;
-    --popover-foreground: 140 10% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 140 30% 5%;
 
     /* Primary - Vibrant Life Green */
     --primary: 145 80% 45%; 
-    --primary-foreground: 140 30% 5%;
+    --primary-foreground: 45 30% 98%;
 
-    /* Secondary - Deep Forest */
-    --secondary: 140 50% 15%;
-    --secondary-foreground: 140 10% 95%;
+    /* Secondary - Light Sage */
+    --secondary: 140 30% 92%;
+    --secondary-foreground: 140 30% 5%;
 
     /* Muted */
-    --muted: 140 20% 12%;
-    --muted-foreground: 140 10% 60%;
+    --muted: 140 10% 90%;
+    --muted-foreground: 140 20% 40%;
 
-    /* Accent - Gold (kept for Ayurveda verification) */
-    --accent: 145 80% 40%;
-    --accent-foreground: 140 10% 95%;
+    /* Accent - Gold */
+    --accent: 48 95% 50%;
+    --accent-foreground: 140 30% 5%;
 
-    --destructive: 0 70% 50%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 140 20% 12%;
-    --input: 140 20% 12%;
+    --border: 140 20% 85%;
+    --input: 140 20% 90%;
     --ring: 145 80% 45%;
 
     --radius: 1rem;
 
-    /* Custom Colors - Adapted for Dark/Green */
-    --saffron: 45 90% 50%; /* Golden contrast */
-    --saffron-light: 45 90% 65%;
+    /* Custom Colors */
+    --saffron: 45 90% 50%; 
+    --saffron-light: 45 90% 85%;
     --saffron-dark: 45 90% 35%;
     
-    --herbal: 145 80% 45%;
+    --herbal: 145 80% 40%;
     --herbal-light: 145 80% 60%;
     --herbal-dark: 145 80% 25%;
     
-    --lotus: 320 60% 60%; /* Magenta contrast */
-    --lotus-light: 320 60% 75%;
+    --lotus: 320 60% 60%;
+    --lotus-light: 320 60% 85%;
     
     --earth: 140 30% 20%;
-    --earth-light: 140 30% 30%;
+    --earth-light: 140 30% 40%;
     
-    --sacred-gold: 48 95% 50%;
+    --sacred-gold: 48 95% 45%;
     --sacred-gold-glow: 48 95% 60%;
     
-    --cream: 140 15% 10%; /* Dark cream */
-    --warm-white: 140 10% 90%;
+    --cream: 45 30% 95%;
+    --warm-white: 140 10% 98%;
     
-    /* Glassmorphism - Dark Mode Optimized */
-    --glass-bg: 140 30% 6% / 0.6;
+    /* Glassmorphism - Light Mode */
+    --glass-bg: 0 0% 100% / 0.6;
     --glass-border: 145 80% 45% / 0.15;
-    --glass-shadow: 0 0% 0% / 0.3;
+    --glass-shadow: 140 30% 5% / 0.05;
     
     /* Gradients */
-    --gradient-saffron: linear-gradient(135deg, hsl(145 80% 45%) 0%, hsl(145 60% 30%) 100%); /* Green gradient now */
-    --gradient-herbal: linear-gradient(135deg, hsl(140 30% 4%) 0%, hsl(140 50% 10%) 100%);
-    --gradient-earth: linear-gradient(135deg, hsl(140 30% 10%) 0%, hsl(140 30% 5%) 100%);
-    --gradient-sacred: linear-gradient(135deg, hsl(145 80% 40%) 0%, hsl(160 80% 40%) 100%);
-    --gradient-nature: linear-gradient(180deg, hsl(140 30% 4%) 0%, hsl(140 30% 6%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(140 30% 4%) 0%, hsl(140 40% 8%) 50%, hsl(140 50% 10%) 100%);
+    --gradient-saffron: linear-gradient(135deg, hsl(45 90% 50%) 0%, hsl(35 80% 40%) 100%);
+    --gradient-herbal: linear-gradient(135deg, hsl(145 80% 45%) 0%, hsl(140 60% 30%) 100%);
+    --gradient-earth: linear-gradient(135deg, hsl(140 30% 20%) 0%, hsl(140 30% 10%) 100%);
+    --gradient-sacred: linear-gradient(135deg, hsl(48 95% 50%) 0%, hsl(45 90% 40%) 100%);
+    --gradient-nature: linear-gradient(180deg, hsl(45 30% 98%) 0%, hsl(140 30% 92%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(45 30% 98%) 0%, hsl(140 20% 95%) 50%, hsl(140 30% 92%) 100%);
     
     /* Shadows */
-    --shadow-soft: 0 4px 20px rgba(0,0,0,0.5);
-    --shadow-glow: 0 0 40px hsl(145 80% 45% / 0.2);
-    --shadow-sacred: 0 8px 32px hsl(145 80% 45% / 0.15);
+    --shadow-soft: 0 4px 20px rgba(0,0,0,0.05);
+    --shadow-glow: 0 0 40px hsl(145 80% 45% / 0.15);
+    --shadow-sacred: 0 8px 32px hsl(145 80% 45% / 0.1);
 
-    --sidebar-background: 140 30% 4%;
-    --sidebar-foreground: 140 10% 95%;
+    --sidebar-background: 45 30% 98%;
+    --sidebar-foreground: 140 30% 5%;
     --sidebar-primary: 145 80% 45%;
-    --sidebar-primary-foreground: 140 30% 5%;
-    --sidebar-accent: 140 20% 12%;
-    --sidebar-accent-foreground: 140 10% 95%;
-    --sidebar-border: 140 20% 12%;
+    --sidebar-primary-foreground: 45 30% 98%;
+    --sidebar-accent: 140 30% 92%;
+    --sidebar-accent-foreground: 140 30% 5%;
+    --sidebar-border: 140 20% 85%;
     --sidebar-ring: 145 80% 45%;
   }
 
   .dark {
-    /* Ensure dark mode matches root */
+    /* Dark Mode - Black & Green 'Neo-Vedic' Palette */
     --background: 140 30% 4%;
     --foreground: 140 10% 95%;
     --card: 140 25% 6%;
@@ -120,6 +120,21 @@
     --border: 140 20% 12%;
     --input: 140 20% 12%;
     --ring: 145 80% 45%;
+
+    /* Dark Mode Specific Overrides */
+    --glass-bg: 140 30% 6% / 0.6;
+    --glass-border: 145 80% 45% / 0.15;
+    --glass-shadow: 0 0% 0% / 0.3;
+
+    --gradient-nature: linear-gradient(180deg, hsl(140 30% 4%) 0%, hsl(140 30% 6%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(140 30% 4%) 0%, hsl(140 40% 8%) 50%, hsl(140 50% 10%) 100%);
+
+    --shadow-soft: 0 4px 20px rgba(0,0,0,0.5);
+    --shadow-glow: 0 0 40px hsl(145 80% 45% / 0.2);
+    --shadow-sacred: 0 8px 32px hsl(145 80% 45% / 0.15);
+
+    --sidebar-background: 140 30% 4%;
+    --sidebar-foreground: 140 10% 95%;
   }
 }
 

@@ -18,23 +18,48 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        let mounted = true;
+
+        // Safety timeout to prevent infinite loading
+        const safetyTimeout = setTimeout(() => {
+            if (mounted && isLoading) {
+                console.warn("Auth check timed out, forcing app load");
+                setIsLoading(false);
+            }
+        }, 3000);
+
         // Get initial session
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session);
-            setUser(session?.user ?? null);
-            setIsLoading(false);
+        supabase.auth.getSession().then(({ data: { session }, error }) => {
+            if (mounted) {
+                if (error) {
+                    console.error("Error getting session:", error);
+                }
+                setSession(session);
+                setUser(session?.user ?? null);
+                setIsLoading(false);
+                clearTimeout(safetyTimeout);
+            }
+        }).catch(err => {
+            console.error("Auth initialization error:", err);
+            if (mounted) setIsLoading(false);
         });
 
         // Listen for changes
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange((_event, session) => {
-            setSession(session);
-            setUser(session?.user ?? null);
-            setIsLoading(false);
+            if (mounted) {
+                setSession(session);
+                setUser(session?.user ?? null);
+                setIsLoading(false);
+            }
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            mounted = false;
+            clearTimeout(safetyTimeout);
+            subscription.unsubscribe();
+        };
     }, []);
 
     const logout = async () => {

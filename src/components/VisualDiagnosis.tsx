@@ -13,9 +13,10 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useSkinDiagnosis } from '../hooks/useSkinDiagnosis';
+import { useVisualDiagnosis } from '../hooks/useSkinDiagnosis';
 import type { DiagnosisType } from '@/services/backendApi';
-import SkinAnalysisResults from './SkinAnalysisResults';
+import DiagnosisResults from './DiagnosisResults';
+import CameraOverlay from './CameraOverlay';
 
 const analysisTypes = [
   { id: 'skin', icon: '👋', label: 'Skin Analysis', desc: 'Acne, dryness, irritation' },
@@ -40,7 +41,16 @@ const VisualDiagnosis = () => {
     closeCamera,
     captureAndAnalyze,
     uploadAndAnalyze,
-  } = useSkinDiagnosis();
+    clearResult,
+  } = useVisualDiagnosis();
+
+  useEffect(() => {
+    if (selectedType && ['skin', 'eye', 'tongue', 'nail'].includes(selectedType)) {
+      // Clear previous results when switching analysis types
+      clearResult();
+      setDiagnosisType(selectedType as DiagnosisType);
+    }
+  }, [selectedType, setDiagnosisType, clearResult]);
 
   useEffect(() => {
     return () => {
@@ -48,12 +58,9 @@ const VisualDiagnosis = () => {
         closeCamera();
       }
     };
-  }, []);
+  }, [isCameraOpen, closeCamera]);
 
   const handleCameraClick = async () => {
-    if (selectedType && ['skin', 'eye', 'tongue', 'nail'].includes(selectedType)) {
-      setDiagnosisType(selectedType as DiagnosisType);
-    }
     if (!isCameraOpen) {
       await openCamera();
     } else {
@@ -64,9 +71,6 @@ const VisualDiagnosis = () => {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (selectedType && ['skin', 'eye', 'tongue', 'nail'].includes(selectedType)) {
-        setDiagnosisType(selectedType as DiagnosisType);
-      }
       await uploadAndAnalyze(file);
     }
   };
@@ -94,9 +98,10 @@ const VisualDiagnosis = () => {
             <p className="text-sm text-muted-foreground">Ayurvedic Treatment Recommendations</p>
           </div>
         </div>
-        <SkinAnalysisResults
+        <DiagnosisResults
           conditions={result.conditions}
           onClose={handleBackFromResults}
+          type={selectedType}
         />
       </div>
     );
@@ -264,19 +269,17 @@ const VisualDiagnosis = () => {
                             ref={videoRef}
                             autoPlay
                             playsInline
+                            muted
                             className="w-full h-full object-cover"
                           />
                           <canvas ref={canvasRef} className="hidden" />
-                          {/* Face/Target Overlay Guideline */}
-                          <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-50">
-                            <div className="w-64 h-80 border-2 border-dashed border-white/50 rounded-[40%]"></div>
-                          </div>
 
-                          {isAnalyzing && (
-                            <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center backdrop-blur-sm z-20">
-                              <Loader className="w-12 h-12 text-herbal animate-spin mb-4" />
-                              <p className="text-lg font-medium text-white tracking-wide">Analyzing Biomarkers...</p>
-                            </div>
+                          {/* Enhanced Camera Overlay with Instructions */}
+                          {selectedType && ['skin', 'eye', 'tongue', 'nail'].includes(selectedType) && (
+                            <CameraOverlay
+                              type={selectedType as 'skin' | 'eye' | 'tongue' | 'nail'}
+                              isAnalyzing={isAnalyzing}
+                            />
                           )}
                         </>
                       ) : (
@@ -291,6 +294,28 @@ const VisualDiagnosis = () => {
                         </div>
                       )}
                     </div>
+
+                    {error && (
+                      <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl">
+                        <div className="flex items-start gap-3">
+                          <AlertTriangle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <p className="text-sm text-destructive font-medium">{error}</p>
+                            <button
+                              onClick={() => {
+                                setError(null);
+                                if (!isCameraOpen) {
+                                  openCamera();
+                                }
+                              }}
+                              className="mt-2 text-xs text-destructive hover:underline font-medium"
+                            >
+                              Try Again →
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Controls Toolbar */}
                     <div className="mt-6 flex flex-col gap-3">

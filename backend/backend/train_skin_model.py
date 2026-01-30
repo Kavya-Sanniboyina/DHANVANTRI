@@ -236,9 +236,9 @@ def train_model(model, train_loader, val_loader, num_epochs=20, learning_rate=0.
 
 def main():
     # Configuration
-    data_dir = 'data/Skin_images'  # Note: folder name is "Skin_images" (capital S)
+    data_dir = 'data/skin_images'  # Note: folder name is "skin_images"
     batch_size = 16
-    num_epochs = 30
+    num_epochs = 5
     learning_rate = 0.001
     image_size = 224
     
@@ -272,10 +272,22 @@ def main():
         json.dump(label_mapping, f, indent=2)
     print("Saved label mapping to models/skin_labels.json")
     
-    # Split data
-    X_train, X_val, y_train, y_val = train_test_split(
-        image_paths, encoded_labels, test_size=0.2, random_state=42, stratify=encoded_labels
-    )
+    print(f"Training samples total: {len(image_paths)}")
+    
+    # Split data - handling small datasets
+    if len(image_paths) < 10:
+        # For very small datasets, don't use stratification and use smaller test size
+        X_train, X_val, y_train, y_val = train_test_split(
+            image_paths, encoded_labels, test_size=0.1 if len(image_paths) >= 2 else 0, random_state=42
+        )
+        if len(X_val) == 0 and len(X_train) > 0:
+            # If val is empty, just use train as val for demo purposes
+            X_val, y_val = X_train, y_train
+    else:
+        # Standard split for larger datasets
+        X_train, X_val, y_train, y_val = train_test_split(
+            image_paths, encoded_labels, test_size=0.2, random_state=42, stratify=encoded_labels
+        )
     
     print(f"Training samples: {len(X_train)}, Validation samples: {len(X_val)}")
     
@@ -301,8 +313,8 @@ def main():
     val_dataset = SkinDataset(X_val, y_val, transform=val_transform)
     
     # Create data loaders
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=2)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=2)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     
     # Create model
     print("Creating model...")

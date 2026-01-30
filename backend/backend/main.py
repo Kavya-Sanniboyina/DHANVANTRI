@@ -3,7 +3,7 @@ FastAPI Backend Server for Aura Vitality Guide
 Handles ML-based medicine scanning and visual diagnosis
 """
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import uvicorn
@@ -12,6 +12,11 @@ import base64
 import io
 from PIL import Image
 import numpy as np
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Import ML models with error handling
 try:
@@ -21,9 +26,13 @@ except Exception as e:
     MedicineScannerModel = None
 
 try:
+    print("Loading VisualDiagnosisModel...")
     from ml_models.visual_diagnosis import VisualDiagnosisModel
+    print("Successfully imported VisualDiagnosisModel")
 except Exception as e:
+    import traceback
     print(f"Warning: Could not import VisualDiagnosisModel: {e}")
+    traceback.print_exc()
     VisualDiagnosisModel = None
 
 from services.ayurvedic_remedies import AyurvedicRemedyService
@@ -166,7 +175,7 @@ async def scan_medicine(file: UploadFile = File(...)):
 @app.post("/api/v1/diagnosis/analyze")
 async def analyze_visual_diagnosis(
     file: UploadFile = File(...),
-    diagnosis_type: str = "skin"
+    diagnosis_type: str = Query("skin")
 ):
     """
     Visual Diagnosis Endpoint
@@ -213,12 +222,20 @@ async def analyze_visual_diagnosis(
         if image.size[0] < 50 or image.size[1] < 50:
             raise HTTPException(status_code=400, detail="Image too small. Please upload a larger image.")
         
-        print(f"Processing {diagnosis_type} diagnosis image: {image.size[0]}x{image.size[1]}")
+        print(f"\n{'='*60}")
+        print(f"🔍 VISUAL DIAGNOSIS REQUEST")
+        print(f"Type: {diagnosis_type.upper()}")
+        print(f"Image: {image.size[0]}x{image.size[1]}, mode: {image.mode}")
+        print(f"{'='*60}")
         
         # Process with ML model
         result = await visual_diagnosis.analyze(image, diagnosis_type)
         
-        print(f"Diagnosis result: {len(result.get('conditions', []))} conditions detected")
+        print(f"✓ Analysis complete for {diagnosis_type}")
+        print(f"  Method: {result.get('method', 'unknown')}")
+        print(f"  Conditions: {[c['name'] for c in result.get('conditions', [])]}")
+        print(f"  Confidence: {result.get('confidence', 0):.2%}")
+        print(f"{'='*60}\n")
         
         # Get ayurvedic remedies for detected conditions
         if result.get('conditions'):

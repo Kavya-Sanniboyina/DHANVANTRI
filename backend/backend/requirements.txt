@@ -5,6 +5,7 @@ pillow==10.1.0
 pytesseract==0.3.10
 numpy==1.24.3
 pydantic==2.5.0
+python-dotenv==1.0.0
 
 # ML dependencies for training and inference
 # Note: If you get DLL errors on Windows, try CPU-only version:

@@ -204,6 +204,71 @@ export const medicineDatabase: MedicineEntry[] = [
     warnings: ['Not for deep wounds or burns', 'If infection develops, seek medical care']
   },
 
+  // NEW MEDICINES FROM DATA
+  {
+    id: 'citrigen',
+    englishName: 'Citrigen',
+    aliases: ['citrigen', 'cetirizine'],
+    category: 'Anti-allergic / Antihistamine',
+    commonUses: 'Relief from allergic symptoms like runny nose, sneezing, and itching.',
+    severity: 'mild',
+    ayurvedicAlternatives: [
+      { name: 'Neem Leaves', benefit: 'Blood purifier', usage: 'Boil in water' },
+      { name: 'Turmeric', benefit: 'Anti-inflammatory', usage: 'With warm water' }
+    ],
+    warnings: ['May cause drowsiness']
+  },
+  {
+    id: 'claritin',
+    englishName: 'Claritin',
+    aliases: ['claritin', 'loratadine'],
+    category: 'Anti-allergic',
+    commonUses: 'Treatment of seasonal allergies and hives.',
+    severity: 'mild',
+    ayurvedicAlternatives: [
+      { name: 'Tulsi', benefit: 'Decongestant', usage: 'As tea' }
+    ],
+    warnings: ['Consult doctor for chronic allergies']
+  },
+  {
+    id: 'loramine',
+    englishName: 'Loramine',
+    aliases: ['loramine'],
+    category: 'Anti-allergic',
+    commonUses: 'Relief from allergy symptoms.',
+    severity: 'mild',
+    ayurvedicAlternatives: [
+      { name: 'Guduchi', benefit: 'Immunomodulator', usage: '1g daily' }
+    ],
+    warnings: []
+  },
+  {
+    id: 'megatin',
+    englishName: 'Megatin',
+    aliases: ['megatin'],
+    category: 'Multivitamin / Supplement',
+    commonUses: 'Nutritional support and vitality.',
+    severity: 'mild',
+    ayurvedicAlternatives: [
+      { name: 'Chyawanprash', benefit: 'Immunity builder', usage: '1 tsp morning' },
+      { name: 'Ashwagandha', benefit: 'Vitality', usage: 'With milk' }
+    ],
+    warnings: []
+  },
+  {
+    id: 'saridon',
+    englishName: 'Saridon',
+    aliases: ['saridon'],
+    category: 'Pain Relief / Headache',
+    commonUses: 'Quick relief from headache and body pain.',
+    severity: 'mild',
+    ayurvedicAlternatives: [
+      { name: 'Peppermint Oil', benefit: 'Headache relief', usage: 'Topical application' },
+      { name: 'Ginger Tea', benefit: 'Natural analgesic', usage: 'Hot' }
+    ],
+    warnings: ['Do not exceed dosage']
+  },
+
   // DIABETES MEDICATION - SEVERE (Safety Block)
   {
     id: 'metformin',
@@ -223,15 +288,15 @@ export const medicineDatabase: MedicineEntry[] = [
 
 export function getMedicineData(medicineName: string): MedicineEntry | null {
   const normalizedName = medicineName.toLowerCase().trim();
-  
-  return medicineDatabase.find(medicine => 
+
+  return medicineDatabase.find(medicine =>
     medicine.englishName.toLowerCase().includes(normalizedName) ||
     medicine.aliases.some(alias => alias.includes(normalizedName))
   ) || null;
 }
 
 export function getMedicinesByCategory(category: string): MedicineEntry[] {
-  return medicineDatabase.filter(medicine => 
+  return medicineDatabase.filter(medicine =>
     medicine.category.toLowerCase().includes(category.toLowerCase())
   );
 }

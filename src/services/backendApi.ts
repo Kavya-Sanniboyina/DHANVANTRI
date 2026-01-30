@@ -37,7 +37,7 @@ export interface VisualDiagnosisResponse {
 
 function getBackendUrl(): string {
   // Vite exposes only VITE_* env vars
-  return (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:8000';
+  return (import.meta as any).env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000';
 }
 
 async function parseApiError(res: Response): Promise<string> {
@@ -55,10 +55,17 @@ export async function scanMedicine(file: File): Promise<MedicineScanResponse> {
   const form = new FormData();
   form.append('file', file);
 
-  const res = await fetch(`${getBackendUrl()}/api/v1/medicine/scan`, {
+  const url = `${getBackendUrl()}/api/v1/medicine/scan`;
+  console.log(`Scanning medicine at: ${url}`);
+  console.log(`File: ${file.name} (${file.size} bytes)`);
+
+  const res = await fetch(url, {
     method: 'POST',
     body: form,
   });
+
+  console.log(`Medicine scan response status: ${res.status}`);
+
 
   if (!res.ok) {
     throw new Error(await parseApiError(res));
@@ -79,10 +86,15 @@ export async function analyzeDiagnosis(
   const url = new URL(`${getBackendUrl()}/api/v1/diagnosis/analyze`);
   url.searchParams.set('diagnosis_type', diagnosisType);
 
+  console.log(`Sending diagnostic request to: ${url.toString()}`);
+  console.log(`Diagnosis type: ${diagnosisType}, File: ${file.name} (${file.size} bytes)`);
+
   const res = await fetch(url.toString(), {
     method: 'POST',
     body: form,
   });
+
+  console.log(`Backend response status: ${res.status}`);
 
   if (!res.ok) {
     throw new Error(await parseApiError(res));

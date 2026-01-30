@@ -28,6 +28,23 @@ const App = () => {
 
   useEffect(() => {
     console.log("App component mounted");
+    // Initialize theme
+    const savedSettings = localStorage.getItem('aura_vitality_settings');
+    if (savedSettings) {
+      try {
+        const { darkMode } = JSON.parse(savedSettings);
+        if (darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        console.error("Error parsing settings", e);
+      }
+    } else {
+      // Default to dark mode if no settings found
+      document.documentElement.classList.add('dark');
+    }
   }, []);
 
   if (error) {

@@ -84,6 +84,36 @@ class AyurvedicRemedyService:
                         "benefits": "Natural bleaching, vitamin C",
                         "preparation": "Mix lemon juice with honey (1:1)"
                     }
+                ],
+                "psoriasis": [
+                    {
+                        "name": "777 Oil (Wrightia tinctoria)",
+                        "usage": "Apply on affected areas, expose to sunlight",
+                        "benefits": "Reduces scaling and itching",
+                        "preparation": "Standard Ayurvedic oil"
+                    },
+                    {
+                        "name": "Neem and Turmeric",
+                        "usage": "Regular application of paste",
+                        "benefits": "Blood purifier, anti-inflammatory",
+                        "preparation": "Mix equal parts with coconut oil"
+                    }
+                ],
+                "melanoma": [
+                    {
+                        "name": "Consult Physician Immediately",
+                        "usage": "Seek urgent medical care",
+                        "benefits": "Early clinical intervention is critical",
+                        "preparation": "N/A"
+                    }
+                ],
+                "general": [
+                    {
+                        "name": "Neem & Turmeric Paste",
+                        "usage": "Apply to affected skin areas",
+                        "benefits": "Antibacterial and skin-healing",
+                        "preparation": "Mix powders with water or oil"
+                    }
                 ]
             },
             "eye": {
@@ -128,6 +158,46 @@ class AyurvedicRemedyService:
                         "benefits": "Liver detoxification, hepatoprotective",
                         "preparation": "Fresh juice: 10-20ml, or 1-2g powder"
                     }
+                ],
+                "pterygium": [
+                    {
+                        "name": "Nethrasudha Eye Drops",
+                        "usage": "Use 2 drops in each eye morning and evening",
+                        "benefits": "Reduces growth and keeps eye lubricated",
+                        "preparation": "Available as ready-made Ayurvedic medicine"
+                    }
+                ],
+                "subconjunctival_hemorrhage": [
+                    {
+                        "name": "Cold Rose Water Compress",
+                        "usage": "Apply roses water soaked pads to eyes",
+                        "benefits": "Cooling, reduces redness and internal bleeding",
+                        "preparation": "Chill rose water, soak cotton pads"
+                    }
+                ],
+                "orbital_cellulitis": [
+                    {
+                        "name": "Urgent Medical Attention Required",
+                        "usage": "Consult Opthalmologist immediately",
+                        "benefits": "Clinical intervention is necessary for infections",
+                        "preparation": "Hospital visit"
+                    }
+                ],
+                "scleritis": [
+                    {
+                        "name": "Triphala Ghritha",
+                        "usage": "Use as directed by Vaidya",
+                        "benefits": "Nourishes eye tissues, reduces deep inflammation",
+                        "preparation": "Medicated ghee"
+                    }
+                ],
+                "general": [
+                    {
+                        "name": "Triphala Eye Wash",
+                        "usage": "Wash eyes twice daily",
+                        "benefits": "Clarifying and cooling",
+                        "preparation": "Cool strained Triphala tea"
+                    }
                 ]
             },
             "tongue": {
@@ -158,6 +228,60 @@ class AyurvedicRemedyService:
                         "benefits": "Cooling, Pitta balancing",
                         "preparation": "Soak 1 tsp coriander seeds overnight, drink water"
                     }
+                ],
+                "oral_candidiasis": [
+                    {
+                        "name": "Oil Pulling with Coconut Oil",
+                        "usage": "Swish 1 tbsp coconut oil for 10-15 mins",
+                        "benefits": "Antifungal, removes microbial growth",
+                        "preparation": "Use organic virgin coconut oil"
+                    },
+                    {
+                        "name": "Cloves and Turmeric",
+                        "usage": "Gargle with turmeric and clove decoction",
+                        "benefits": "Natural antimicrobial, reduces white patches",
+                        "preparation": "Boil 5 cloves and 1 tsp turmeric in 1 cup water"
+                    }
+                ],
+                "fissured_tongue": [
+                    {
+                        "name": "Aloe Vera Juice",
+                        "usage": "Rinse mouth with aloe juice",
+                        "benefits": "Soothes cracks, reduces Vata imbalance",
+                        "preparation": "Use fresh aloe vera inner leaf gel"
+                    }
+                ],
+                "atrophic_glossitis": [
+                    {
+                        "name": "B12 Rich Foods & Gandusha",
+                        "usage": "Oil pulling with sesame oil",
+                        "benefits": "Nourishes tongue papillae, reduces burning",
+                        "preparation": "Warm sesame oil swishing"
+                    }
+                ],
+                "median_romboid_glossitis": [
+                    {
+                        "name": "Khadiradi Vati",
+                        "usage": "Keep in mouth and let it dissolve",
+                        "benefits": "Oral antiseptic, helps heal central patches",
+                        "preparation": "Traditional Ayurvedic pill"
+                    }
+                ],
+                "phelegmonous": [
+                    {
+                        "name": "Triphala Guggulu",
+                        "usage": "Take internally with warm water",
+                        "benefits": "Reduces deep tissue inflammation and infection",
+                        "preparation": "1 tablet twice daily"
+                    }
+                ],
+                "general": [
+                    {
+                        "name": "Tongue Scraping",
+                        "usage": "Scrape tongue every morning",
+                        "benefits": "Reduces Ama (toxins)",
+                        "preparation": "Use copper scraper"
+                    }
                 ]
             },
             "nail": {
@@ -187,6 +311,52 @@ class AyurvedicRemedyService:
                         "usage": "Apply turmeric paste on nails",
                         "benefits": "Antifungal, anti-inflammatory",
                         "preparation": "Mix turmeric powder with water or coconut oil"
+                    }
+                ],
+                "iron_defficiency_anemia": [
+                    {
+                        "name": "Dhatri Lauha",
+                        "usage": "Take supplement with monitoring",
+                        "benefits": "Ayurvedic iron preparation for brittle nails",
+                        "preparation": "Consult Ayurvedic Vaidya for dosage"
+                    },
+                    {
+                        "name": "Pomegranate and Beetroot Juice",
+                        "usage": "Drink fresh juice daily",
+                        "benefits": "Naturally boosts iron levels and nail health",
+                        "preparation": "Freshly squeezed"
+                    }
+                ],
+                "distal_onycholysis": [
+                    {
+                        "name": "Jatyadi Taila",
+                        "usage": "Apply to nail beds and under edges",
+                        "benefits": "Heals separation and prevents infection",
+                        "preparation": "Warm the oil slightly"
+                    }
+                ],
+                "ectodermal": [
+                    {
+                        "name": "Mahabhringraj Oil",
+                        "usage": "Daily application to nails and scalp",
+                        "benefits": "Supports growth of ectodermal tissues",
+                        "preparation": "Massage gently"
+                    }
+                ],
+                "lichen_planus": [
+                    {
+                        "name": "Manjisthadi Kwath",
+                        "usage": "Take internally as blood purifier",
+                        "benefits": "Systemic treatment for inflammatory nail conditions",
+                        "preparation": "Decoction: 15ml with equal water"
+                    }
+                ],
+                "general": [
+                    {
+                        "name": "Sesame Oil Massage",
+                        "usage": "Massage nails daily",
+                        "benefits": "Strengthens nail bed",
+                        "preparation": "Warm sesame oil"
                     }
                 ]
             }
@@ -236,6 +406,34 @@ class AyurvedicRemedyService:
                     "benefits": "Natural antibiotic, antimicrobial",
                     "preparation": "2-3 cloves raw garlic daily, or supplements"
                 }
+            ],
+            "citrigen": [
+                {
+                    "name": "Haridra (Turmeric)",
+                    "usage": "Take Haridra Khanda or turmeric milk",
+                    "benefits": "Natural antihistamine, anti-allergic",
+                    "preparation": "1 tsp Haridra Khanda with warm water"
+                },
+                {
+                    "name": "Tulsi and Black Pepper",
+                    "usage": "Drink Tulsi tea with black pepper",
+                    "benefits": "Relieves cold and allergy symptoms",
+                    "preparation": "Boil 10 Tulsi leaves with 3 black peppers"
+                }
+            ],
+            "saridon": [
+                {
+                    "name": "Brahmi (Bacopa monnieri)",
+                    "usage": "Take Brahmi Ghrita or powder",
+                    "benefits": "Relieves tension headaches, calms mind",
+                    "preparation": "1 tsp Brahmi Ghrita with warm milk"
+                },
+                {
+                    "name": "Sandalwood Paste",
+                    "usage": "Apply sandalwood paste on forehead",
+                    "benefits": "Cooling, relieves persistent headaches",
+                    "preparation": "Mix sandalwood powder with rose water"
+                }
             ]
         }
     
@@ -250,16 +448,25 @@ class AyurvedicRemedyService:
         condition_lower = condition_name.lower()
         type_remedies = self.remedy_database.get(diagnosis_type, {})
         
-        # Try exact match first
+        # Normalize: replace underscores with spaces for comparison
+        target = condition_lower.replace('_', ' ')
+        
+        # Try exact/partial match
         for condition_key, condition_remedies in type_remedies.items():
-            if condition_key.lower() in condition_lower or condition_lower in condition_key.lower():
-                remedies.extend(condition_remedies)
+            key_norm = condition_key.lower().replace('_', ' ')
+            if key_norm in target or target in key_norm:
+                # Avoid duplicates
+                for remedy in condition_remedies:
+                    if remedy not in remedies:
+                        remedies.append(remedy)
         
         # If no match, return general remedies for the type
         if not remedies and diagnosis_type in self.remedy_database:
-            # Return first condition's remedies as general guidance
-            first_condition = list(type_remedies.values())[0] if type_remedies else []
-            remedies.extend(first_condition[:2])  # Limit to 2 general remedies
+            remedies = type_remedies.get("general", [])
+            if not remedies:
+                # Return first condition's remedies as second-tier fallback
+                first_condition = list(type_remedies.values())[0] if type_remedies else []
+                remedies = first_condition[:2]
         
         return remedies
     
