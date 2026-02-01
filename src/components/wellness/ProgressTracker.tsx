@@ -14,6 +14,7 @@ import {
   Save,
   X
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 interface DailyLog {
@@ -75,11 +76,40 @@ const ProgressTracker = ({ programDays, startDate }: ProgressTrackerProps) => {
     }
   }, []);
 
-  const saveTodayLog = () => {
+  const saveTodayLog = async () => {
     const newLogs = [...logs.filter(l => l.date !== todayForm.date), todayForm];
     setLogs(newLogs);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
     setIsLogging(false);
+    toast.success("Daily wellness stats logged!");
+
+    // Check if email updates are enabled
+    const settings = JSON.parse(localStorage.getItem('aura_vitality_settings') || '{}');
+    const profile = JSON.parse(localStorage.getItem('aura_vitality_profile') || '{}');
+
+    if (settings.emailUpdates && profile.email) {
+      try {
+        const streaks = {
+          exercise: calculateStreak('exercise'),
+          meditation: calculateStreak('meditation'),
+          diet: calculateStreak('dietFollowed'),
+        };
+
+        const backendUrl = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:8000';
+        await fetch(`${backendUrl}/api/v1/notifications/send-report`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: profile.email,
+            streak_data: streaks,
+            daily_log: todayForm
+          })
+        });
+        toast.info(`Wellness report sent to ${profile.email}`);
+      } catch (e) {
+        console.error("Failed to send email report", e);
+      }
+    }
   };
 
   const currentDay = Math.max(1, logs.length);

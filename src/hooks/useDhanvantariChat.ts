@@ -8,7 +8,7 @@ export interface Message {
   timestamp: Date;
 }
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dhanvantari-chat`;
+const CHAT_URL = `${(import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:8000'}/api/v1/chat`;
 
 // V8 Engine Optimizations for faster streaming & JSON parsing
 const STREAMING_CONFIG = {

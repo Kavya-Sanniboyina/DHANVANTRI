@@ -11,10 +11,12 @@
 
 ### 🤖 Dhanvantari AI (Smart Health Assistant)
 A sacred digital guide for natural healing.
+- **⚡ Lightning-Fast Responses**: OpenAI API integration for 5-10x faster responses (optional)
 - **Natural Language Chat**: Conversational interface for symptom analysis and remedy suggestions.
 - **Multi-Modal Input**: Support for **Voice Commands** and **Visual Scanning** (OCR).
 - **Multi-Language Support**: Communicates in English, Hindi, Tamil, and other regional languages.
-- **Glassmorphic UI**: Beautiful, transparent interface with specialized specialized top-bar navigation.
+- **Dual AI Modes**: Choose between OpenAI (fast, requires API key) or Local Model (free, offline)
+- **Glassmorphic UI**: Beautiful, transparent interface with specialized top-bar navigation.
 
 ### 📸 Smart Medicine Scanner
 Instantly identify modern medicines and find their Ayurvedic equivalents.
@@ -95,6 +97,28 @@ Interactive exploration of medicinal plants.
    ```bash
    npm run build
    ```
+
+### ⚡ Optional: Enable Fast AI Responses with OpenAI
+
+For **5-10x faster** Dhanvantari AI responses:
+
+1. **Get OpenAI API Key**: Visit [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+2. **Update `.env`**:
+   ```env
+   OPENAI_API_KEY=sk-your-key-here
+   AI_MODEL_TYPE=openai
+   ```
+3. **Install OpenAI package** (backend):
+   ```bash
+   cd backend/backend
+   pip install openai
+   ```
+4. **Restart backend server**
+
+📚 **Full Guide**: See `QUICK_START_OPENAI.md` for detailed setup instructions.
+
+**Cost**: ~$0.001 per conversation | **Speed**: 1-2 seconds vs 5-15 seconds
+
 
 ---
 

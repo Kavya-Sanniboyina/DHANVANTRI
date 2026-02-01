@@ -215,6 +215,14 @@ class AyurvedicRemedyService:
                         "preparation": "1 tsp Triphala in warm water"
                     }
                 ],
+                "red_tongue": [
+                    {
+                        "name": "Coriander & Amla",
+                        "usage": "Drink coriander seed water",
+                        "benefits": "Cools the system (Pitta balancing) indicated by red tongue",
+                        "preparation": "Soak 1 tsp seeds overnight"
+                    }
+                ],
                 "yellow_coating": [
                     {
                         "name": "Amla (Indian Gooseberry)",
@@ -424,15 +432,217 @@ class AyurvedicRemedyService:
             "saridon": [
                 {
                     "name": "Brahmi (Bacopa monnieri)",
-                    "usage": "Take Brahmi Ghrita or powder",
-                    "benefits": "Relieves tension headaches, calms mind",
-                    "preparation": "1 tsp Brahmi Ghrita with warm milk"
+                    "usage": "Consuming 1 tsp Brahmi Ghrita or 500mg powder with warm milk",
+                    "benefits": "Natural nervine tonic, relieves tension headaches without rebound effects",
+                    "preparation": "Mix powder in cup of warm milk and honey. Take twice daily.",
+                    "expert_advice": "Ideal for stress-induced headaches. Ensure adequate hydration."
                 },
                 {
-                    "name": "Sandalwood Paste",
-                    "usage": "Apply sandalwood paste on forehead",
-                    "benefits": "Cooling, relieves persistent headaches",
-                    "preparation": "Mix sandalwood powder with rose water"
+                    "name": "Sandalwood & Peppermint Oil",
+                    "usage": "Topical application on temples and forehead",
+                    "benefits": "Cooling effect reduces vascular pressure in headaches",
+                    "preparation": "Mix 2 drops of peppermint oil with 1 tsp sandalwood paste.",
+                    "expert_advice": "Avoid eye contact. Relax in a dark room after application."
+                }
+            ],
+            "zincovit": [
+                {
+                    "name": "Chyawanprash",
+                    "usage": "1 tsp daily with warm milk",
+                    "benefits": "Holistic multivitamin and mineral tonic, boosts Ojas (vitality)",
+                    "preparation": "Consume directly followed by warm milk.",
+                    "expert_advice": "Contains 50+ herbs including Amla, which is the best source of bioavailable Vitamin C."
+                }
+            ],
+            "combiflam": [
+                {
+                    "name": "Shallaki & Guggulu",
+                    "usage": "1 tablet twice daily after meals",
+                    "benefits": "Reduces joint and muscle inflammation naturally",
+                    "preparation": "Take with warm water.",
+                    "expert_advice": "Highly effective for Vata-type inflammatory pains."
+                }
+            ],
+            "becosules": [
+                {
+                    "name": "Mulethi & Yashtimadhu churna",
+                    "usage": "Keep a small piece in mouth for ulcers",
+                    "benefits": "Heals mouth ulcers and addresses internal heat (Pitta)",
+                    "preparation": "Make a paste with honey and apply on ulcers.",
+                    "expert_advice": "Often mouth ulcers are a sign of excess stomach heat."
+                }
+            ],
+            "dolo": [
+                {
+                    "name": "Maha Sudarshan Vati",
+                    "usage": "2 tablets twice daily",
+                    "benefits": "Natural fever management, boosts immunity",
+                    "preparation": "Take with warm water.",
+                    "expert_advice": "The best Ayurvedic alternative for Paracetamol/Dolo."
+                }
+            ],
+            "megatin": [
+                {
+                    "name": "Ashwagandha & Amalaki Rasayana",
+                    "usage": "1 tsp twice daily after meals",
+                    "benefits": "Natural multivitamin, restores vitality, reduces fatigue",
+                    "preparation": "Mix 1/2 tsp Ashwagandha with 1/2 tsp Amla powder in honey.",
+                    "expert_advice": "Amalaki is rich in natural Vitamin C, while Ashwagandha manages stress-induced exhaustion."
+                },
+                {
+                    "name": "Shilajit",
+                    "usage": "Pea-sized amount with warm milk",
+                    "benefits": "Contains 84+ minerals, natural energy booster",
+                    "preparation": "Dissolve in warm milk or water.",
+                    "expert_advice": "Excellent for long-term physical and mental stamina."
+                }
+            ],
+            "pan-d": [
+                {
+                    "name": "Fennel & Coriander Drink",
+                    "usage": "Sip throughout the day",
+                    "benefits": "Cools the stomach, reduces acid secretion naturally",
+                    "preparation": "Boil 1 tsp fennel seeds and 1 tsp coriander seeds in 1L water.",
+                    "expert_advice": "Helps manage the root cause of acidity (Pitta aggravation). Matches the anti-emetic property of Domperidone."
+                },
+                {
+                    "name": "Cold Milk (Sita-Ksheera)",
+                    "usage": "Small cup of cold milk when feeling a burn",
+                    "benefits": "Instant relief from acid reflux and burning sensation",
+                    "preparation": "Use organic, cold (not chilled) cow milk.",
+                    "expert_advice": "Avoid sugar; it acts as an instant buffer for stomach acid."
+                }
+            ],
+            "zinetac": [
+                {
+                    "name": "Cold Milk (Sita-Ksheera)",
+                    "usage": "Sip small amounts when acidity strikes",
+                    "benefits": "Provides immediate alkaline relief to gastric mucosa",
+                    "preparation": "Use non-homogenized cold milk with a pinch of Mishri (rock sugar).",
+                    "expert_advice": "Acts as a natural buffer, similar to Zinetac's acid-reducing effect."
+                }
+            ],
+            "crocin": [
+                {
+                    "name": "Maha Sudarshan Churna",
+                    "usage": "1/2 tsp with warm water twice daily",
+                    "benefits": "Classic Ayurvedic antipyretic for all types of fever",
+                    "preparation": "Take with lukewarm water after food.",
+                    "expert_advice": "Highly effective for reducing body temperature and bitterness in mouth."
+                }
+            ],
+            "digene": [
+                {
+                    "name": "Jeera & Ajwain Jal",
+                    "usage": "Drink after meals for instant relief from bloating",
+                    "benefits": "Natural carminative, balances Samana Vayu",
+                    "preparation": "Boil 1 tsp Jeera and 1/2 tsp Ajwain in 2 cups water until halved.",
+                    "expert_advice": "Best taken warm. Avoid cold water immediately after meals."
+                },
+                {
+                    "name": "Avipattikar Churna",
+                    "usage": "1/2 tsp with warm water before sleep",
+                    "benefits": "Ayurvedic standard for hyperacidity and gastritis",
+                    "preparation": "Take ready-made churna with plain lukewarm water.",
+                    "expert_advice": "Effective for GERD and burning sensation in the chest."
+                }
+            ],
+            "aspirin": [
+                {
+                    "name": "Arjuna Ksheerapaka",
+                    "usage": "Consume daily for long-term cardiac support",
+                    "benefits": "Strengthens heart muscles, natural cardiotonic",
+                    "preparation": "Boil 5g Arjuna bark powder in 100ml milk and 100ml water until only milk remains.",
+                    "expert_advice": "Consult physician before replacing blood thinners. Supports healthy circulation."
+                }
+            ],
+            "metformin": [
+                {
+                    "name": "Nishamalaki",
+                    "usage": "500mg - 1g daily on empty stomach",
+                    "benefits": "Specific combination of Turmeric and Amla for sugar management",
+                    "preparation": "Mix equal parts of Amla powder and Turmeric powder.",
+                    "expert_advice": "Rich in antioxidants, prevents long-term diabetic complications."
+                },
+                {
+                    "name": "Karela-Jamun Juice",
+                    "usage": "20-30ml early morning on empty stomach",
+                    "benefits": "Natural insulin-mimetic properties, improves pancreatic function",
+                    "preparation": "Extract fresh juice or use organic bottled versions.",
+                    "expert_advice": "Monitor blood sugar levels regularly as it can cause hypoglycemia if taken with high doses of metformin."
+                }
+            ],
+            "vicks": [
+                {
+                    "name": "Tulsi-Ginger-Honey Steam",
+                    "usage": "Steam inhalation and internal consumption",
+                    "benefits": "Clears Kapha from respiratory tracts, antimicrobial",
+                    "preparation": "Boil Tulsi leaves and crushed ginger. Inhale steam, then drink the liquid with honey.",
+                    "expert_advice": "Excellent for sinus congestion and wet cough."
+                }
+            ],
+            "volini": [
+                {
+                    "name": "Mahanarayan Oil",
+                    "usage": "Warm oil massage on affected area",
+                    "benefits": "Classical Ayurvedic treatment for muscle and joint pain",
+                    "preparation": "Warm the oil slightly and massage with gentle pressure.",
+                    "expert_advice": "Rest after massage for 30 minutes. Avoid direct exposure to cold wind."
+                }
+            ],
+            "limcee": [
+                {
+                    "name": "Amla (Amalaki)",
+                    "usage": "Eat fresh Amla or take 1 tsp Amla powder",
+                    "benefits": "Richest natural source of Vitamin C, boosts immunity",
+                    "preparation": "Squeeze fresh Amla or take powder with honey.",
+                    "expert_advice": "Amla is superior as it also contains bioflavonoids for better absorption."
+                }
+            ],
+            "shelcal": [
+                {
+                    "name": "Drumstick (Moringa) Leaves",
+                    "usage": "Incorporate soup or powder in diet",
+                    "benefits": "High calcium and iron content, strengthens bones",
+                    "preparation": "Boil drumstick leaves in water or add to dals.",
+                    "expert_advice": "Moringa has 4x the calcium of milk."
+                }
+            ],
+            "megatin": [
+                {
+                    "name": "Ashwagandha (Withania somnifera)",
+                    "usage": "1/2 tsp powder with warm milk and ghee",
+                    "benefits": "Natural adaptogen, boosts energy, reduces stress and fatigue",
+                    "preparation": "Mix 3-5g powder in warm milk. Take twice daily.",
+                    "expert_advice": "Known as 'Indian Ginseng', mirrors Megatin's vitality benefits."
+                },
+                {
+                    "name": "Amalaki Rasayana",
+                    "usage": "1-2 tablets or 1 tsp churna daily",
+                    "benefits": "Richest natural source of Vitamin C and antioxidants",
+                    "preparation": "Take with warm water on an empty stomach.",
+                    "expert_advice": "Excellent for daily nutritional maintenance."
+                },
+                {
+                    "name": "Shilajit (Mineral pitch)",
+                    "usage": "Pea-sized amount with warm milk",
+                    "benefits": "Contains 84+ minerals in ionic form for cellular health",
+                    "preparation": "Dissolve in warm milk or water.",
+                    "expert_advice": "Natural alternative to the mineral components in Megatin."
+                }
+            ],
+            "strepsils": [
+                {
+                    "name": "Mulethi (Licorice)",
+                    "usage": "Chew on a small piece of licorice root",
+                    "benefits": "Soothes sore throat, reduces cough",
+                    "preparation": "Use organic Mulethi root"
+                },
+                {
+                    "name": "Honey and Ginger",
+                    "usage": "Slowly consume 1 tsp mixture",
+                    "benefits": "Antibacterial, soothing for throat",
+                    "preparation": "Mix fresh ginger juice with raw honey"
                 }
             ]
         }

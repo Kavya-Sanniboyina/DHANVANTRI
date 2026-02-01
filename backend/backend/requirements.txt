@@ -6,6 +6,7 @@ pytesseract==0.3.10
 numpy==1.24.3
 pydantic==2.5.0
 python-dotenv==1.0.0
+opencv-python>=4.8.0
 
 # ML dependencies for training and inference
 # Note: If you get DLL errors on Windows, try CPU-only version:
@@ -17,3 +18,9 @@ tqdm>=4.66.0
 
 # For production deployment
 # gunicorn==21.2.0
+transformers>=4.36.0
+accelerate>=0.25.0
+
+# OpenAI API for fast responses (optional, requires API key)
+openai>=1.3.0
+

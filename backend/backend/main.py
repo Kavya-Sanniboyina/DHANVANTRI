@@ -13,10 +13,14 @@ import io
 from PIL import Image
 import numpy as np
 import os
+import json
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
 
 # Import ML models with error handling
 try:
@@ -33,7 +37,19 @@ except Exception as e:
     import traceback
     print(f"Warning: Could not import VisualDiagnosisModel: {e}")
     traceback.print_exc()
-    VisualDiagnosisModel = None
+
+
+try:
+    print("Loading DhanvantariChatbot...")
+    from ml_models.chatbot import DhanvantariChatbot
+except Exception as e:
+    print(f"Warning: Could not import DhanvantariChatbot: {e}")
+    DhanvantariChatbot = None
+
+from services.email_service import EmailService
+email_service = EmailService()
+
+
 
 from services.ayurvedic_remedies import AyurvedicRemedyService
 
@@ -71,7 +87,18 @@ if VisualDiagnosisModel:
         visual_diagnosis = None
 else:
     print("VisualDiagnosisModel not available. Using fallback methods.")
+    print("VisualDiagnosisModel not available. Using fallback methods.")
     visual_diagnosis = None
+
+if DhanvantariChatbot:
+    try:
+        chatbot = DhanvantariChatbot()
+    except Exception as e:
+        print(f"Warning: Could not initialize DhanvantariChatbot: {e}")
+        chatbot = None
+else:
+    chatbot = None
+
 
 remedy_service = AyurvedicRemedyService()
 
@@ -161,6 +188,16 @@ async def scan_medicine(file: UploadFile = File(...)):
             result['ayurvedic_remedies'] = remedies
             print(f"Found {len(remedies)} ayurvedic remedies")
         
+        # Save image for potential training (with a unique ID)
+        import uuid
+        scan_id = str(uuid.uuid4())
+        save_path = os.path.join('data', 'temp_scans', f"{scan_id}.jpg")
+        try:
+            image.save(save_path)
+            result['scan_id'] = scan_id
+        except Exception as e:
+            print(f"Warning: Could not save scan image: {e}")
+
         return JSONResponse(content=result)
     
     except HTTPException:
@@ -335,6 +372,107 @@ async def analyze_visual_diagnosis_base64(
             status_code=500,
             detail=f"Error processing diagnosis image: {str(e)}"
         )
+
+
+
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from typing import List
+
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+class ChatRequest(BaseModel):
+    messages: List[ChatMessage]
+    language: str = "en"
+
+@app.post("/api/v1/chat")
+async def chat_endpoint(request: ChatRequest):
+    """
+    Local AI Chat Endpoint (Streaming)
+    Compatible with OpenAI-style streaming format expected by frontend.
+    """
+    if not chatbot:
+        raise HTTPException(status_code=503, detail="Chatbot service not initialized")
+
+    async def event_generator():
+        # Convert Pydantic models to dicts
+        messages_dict = [{"role": m.role, "content": m.content} for m in request.messages]
+        
+        async for token in chatbot.generate_response_stream(messages_dict):
+            # Format as OpenAI-style delta
+            chunk = {
+                "choices": [
+                    {
+                        "delta": {
+                            "content": token
+                        }
+                    }
+                ]
+            }
+            yield f"data: {json.dumps(chunk)}\n\n"
+        
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+class WellnessReportRequest(BaseModel):
+    email: str
+    streak_data: dict
+    daily_log: dict
+
+@app.post("/api/v1/notifications/send-report")
+async def send_wellness_report(request: WellnessReportRequest):
+    """
+    Send daily wellness report to user's email
+    """
+    if not request.email:
+         raise HTTPException(status_code=400, detail="Email is required")
+         
+    success = email_service.send_wellness_report(
+        request.email,
+        request.streak_data,
+        request.daily_log
+    )
+    
+    if success:
+        return {"status": "success", "message": "Email sent"}
+    else:
+        # Don't fail the request completely if email fails (often config issue in local dev)
+        return JSONResponse(
+            status_code=500, 
+            content={"status": "error", "message": "Failed to send email. Check backend logs and SMTP config."}
+        )
+
+
+@app.post("/api/v1/medicine/feedback")
+async def medicine_feedback(feedback: dict):
+    """
+    Feedback endpoint for medicine scanner.
+    Moves the temporary scan to the training folder for the specified medicine.
+    """
+    scan_id = feedback.get('scan_id')
+    correct_name = feedback.get('correct_name')
+    
+    if not scan_id or not correct_name:
+        raise HTTPException(status_code=400, detail="scan_id and correct_name are required")
+    
+    temp_path = os.path.join('data', 'temp_scans', f"{scan_id}.jpg")
+    if not os.path.exists(temp_path):
+        raise HTTPException(status_code=404, detail="Scan not found or already processed")
+    
+    # Destination directory (clean name for folder)
+    clean_name = "".join([c if c.isalnum() else "_" for c in correct_name]).strip("_")
+    dest_dir = os.path.join('data', 'medicines', clean_name)
+    os.makedirs(dest_dir, exist_ok=True)
+    
+    # Move file
+    dest_path = os.path.join(dest_dir, f"{scan_id}.jpg")
+    import shutil
+    shutil.move(temp_path, dest_path)
+    
+    return {"status": "success", "message": f"Image added to training dataset for {correct_name}"}
 
 
 if __name__ == "__main__":

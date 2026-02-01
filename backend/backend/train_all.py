@@ -146,18 +146,39 @@ def train_category(category_name, data_dir, model_name):
 if __name__ == '__main__':
     # Train all categories
     # Handling both "tounge" and "tongue" folders
-    tongue_path = 'data/tongue' if Path('data/tongue').exists() else 'data/tounge'
+    base_data = Path('data')
+    categories = []
     
-    categories = [
-        ('Skin', 'data/skin_images', 'skin_model'),
-        ('Medicine', 'data/medicines', 'medicine_model'),
-        ('Eye', 'data/eye_images', 'eye_model'),
-        ('Nail', 'data/nail_images', 'nail_model'),
-        ('Tongue', tongue_path, 'tongue_model')
-    ]
+    # Define mapping
+    mappings = {
+        'Skin': ['skin_images', 'skin'],
+        'Medicine': ['medicines', 'medicine'],
+        'Eye': ['eye_images', 'eyes', 'eye'],
+        'Nail': ['nail_images', 'nails', 'nail'],
+        'Tongue': ['tongue', 'tounge', 'tongues']
+    }
     
+    for cat_name, folder_options in mappings.items():
+        found_dir = None
+        for folder in folder_options:
+            path = base_data / folder
+            if path.exists() and path.is_dir():
+                found_dir = str(path)
+                break
+        
+        if found_dir:
+            model_name = f"{cat_name.lower()}_model"
+            categories.append((cat_name, found_dir, model_name))
+        else:
+            print(f"⚠️ Warning: Data folder for {cat_name} not found (checked {folder_options})")
+
+    if not categories:
+        print("❌ No data folders found! Run 'python manage_dataset.py' to create structure.")
+        
     for cat_name, data_dir, model_name in categories:
         try:
             train_category(cat_name, data_dir, model_name)
         except Exception as e:
-            print(f"Failed to train {cat_name}: {e}")
+            print(f"❌ Failed to train {cat_name}: {e}")
+            import traceback
+            traceback.print_exc()

@@ -76,8 +76,8 @@ export const useVisualDiagnosis = (): UseVisualDiagnosisReturn => {
       const constraints: MediaStreamConstraints = {
         video: {
           facingMode: 'environment', // Use back camera on mobile
-          width: { ideal: 1920, min: 1280 },
-          height: { ideal: 1080, min: 720 },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
           aspectRatio: { ideal: 16 / 9 },
           // Advanced settings for better medical imaging
           focusMode: 'continuous',
@@ -299,12 +299,12 @@ export const useVisualDiagnosis = (): UseVisualDiagnosisReturn => {
       const avgBrightness = totalBrightness / (data.length / 40);
 
       // More lenient brightness validation with warnings
-      if (avgBrightness < 20) {
+      if (avgBrightness < 10) {
         console.warn('⚠️ Image very dark (brightness:', avgBrightness.toFixed(0), ')');
         throw new Error('Image too dark. Please improve lighting conditions.');
       }
 
-      if (avgBrightness > 250) {
+      if (avgBrightness > 252) {
         console.warn('⚠️ Image overexposed (brightness:', avgBrightness.toFixed(0), ')');
         throw new Error('Image overexposed. Please reduce lighting.');
       }

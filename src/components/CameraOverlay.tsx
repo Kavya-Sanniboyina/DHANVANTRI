@@ -84,7 +84,6 @@ const CameraOverlay: React.FC<CameraOverlayProps> = ({ type, isAnalyzing }) => {
                             top: '25%'
                         }}
                     >
-                        <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${config.color} animate-pulse`} />
                     </motion.div>
                 );
             case 'eye':
@@ -102,10 +101,8 @@ const CameraOverlay: React.FC<CameraOverlayProps> = ({ type, isAnalyzing }) => {
                     >
                         {/* Two eye guides */}
                         <div className={`absolute ${baseClasses} rounded-full`} style={{ width: '35%', height: '80%', left: '5%', top: '10%' }}>
-                            <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${config.color} animate-pulse`} />
                         </div>
                         <div className={`absolute ${baseClasses} rounded-full`} style={{ width: '35%', height: '80%', right: '5%', top: '10%' }}>
-                            <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${config.color} animate-pulse`} />
                         </div>
                     </motion.div>
                 );
@@ -122,7 +119,6 @@ const CameraOverlay: React.FC<CameraOverlayProps> = ({ type, isAnalyzing }) => {
                             top: '27.5%'
                         }}
                     >
-                        <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${config.color} animate-pulse`} />
                     </motion.div>
                 );
         }
@@ -130,52 +126,10 @@ const CameraOverlay: React.FC<CameraOverlayProps> = ({ type, isAnalyzing }) => {
 
     return (
         <div className="absolute inset-0 pointer-events-none z-10">
-            {/* Dark overlay with cutout effect */}
-            <div className="absolute inset-0 bg-black/40" />
-
             {/* Guide shape */}
             {renderGuideShape()}
 
-            {/* Top instruction banner */}
-            <motion.div
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-black/80 backdrop-blur-md px-6 py-3 rounded-full border border-white/20"
-            >
-                <div className="flex items-center gap-2">
-                    <Camera className="w-4 h-4 text-white" />
-                    <span className="text-white font-medium text-sm">{config.title}</span>
-                </div>
-            </motion.div>
 
-            {/* Instructions panel */}
-            <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-md p-4 rounded-2xl border border-white/20"
-            >
-                <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
-                    <div className="flex-1">
-                        <h4 className="text-white font-semibold text-sm mb-2">Capture Tips:</h4>
-                        <ul className="space-y-1">
-                            {config.instructions.map((instruction, index) => (
-                                <motion.li
-                                    key={index}
-                                    initial={{ x: -10, opacity: 0 }}
-                                    animate={{ x: 0, opacity: 1 }}
-                                    transition={{ delay: 0.3 + index * 0.1 }}
-                                    className="flex items-center gap-2 text-white/80 text-xs"
-                                >
-                                    <CheckCircle2 className="w-3 h-3 text-green-400 shrink-0" />
-                                    <span>{instruction}</span>
-                                </motion.li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </motion.div>
 
             {/* Analyzing overlay */}
             {isAnalyzing && (

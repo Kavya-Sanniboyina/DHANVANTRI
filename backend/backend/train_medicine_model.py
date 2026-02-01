@@ -144,9 +144,17 @@ def create_model(num_classes):
     
     # Replace the final fully connected layer
     num_features = model.fc.in_features
-    model.fc = nn.Linear(num_features, num_classes)
+    
+    # MATCH THE ARCHITECTURE FROM main.py / medicine_scanner.py
+    model.fc = nn.Sequential(
+        nn.Dropout(0.3),
+        nn.Linear(num_features, 256),
+        nn.ReLU(),
+        nn.Linear(256, num_classes)
+    )
     
     return model
+
 
 
 def train_model(model, train_loader, val_loader, num_epochs=20, learning_rate=0.001):

@@ -5,6 +5,7 @@ export interface AyurvedicRemedy {
   usage: string;
   benefits: string;
   preparation?: string;
+  expert_advice?: string;
 }
 
 export interface MedicineScanResponse {
@@ -15,6 +16,7 @@ export interface MedicineScanResponse {
   extracted_text?: string;
   method?: string;
   ayurvedic_remedies?: AyurvedicRemedy[];
+  scan_id?: string;
   error?: string;
 }
 
@@ -101,5 +103,23 @@ export async function analyzeDiagnosis(
   }
 
   return (await res.json()) as VisualDiagnosisResponse;
+}
+
+export async function submitMedicineFeedback(scanId: string, correctName: string): Promise<void> {
+  const url = `${getBackendUrl()}/api/v1/medicine/feedback`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      scan_id: scanId,
+      correct_name: correctName,
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(await parseApiError(res));
+  }
 }
 

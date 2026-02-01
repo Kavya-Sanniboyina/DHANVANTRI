@@ -1,24 +1,123 @@
 import { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, AlertTriangle, CheckCircle, Leaf, X, Loader2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { scanMedicine, type MedicineScanResponse } from '@/services/backendApi';
+import { scanMedicine, submitMedicineFeedback, type MedicineScanResponse } from '@/services/backendApi';
 
 interface ScanResult {
   response: MedicineScanResponse;
 }
 
-async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
-  const res = await fetch(dataUrl);
-  const blob = await res.blob();
-  const type = blob.type || 'image/png';
-  return new File([blob], filename, { type });
-}
+// Utility to convert canvas blob to File
+const blobToFile = (blob: Blob, fileName: string): File => {
+  return new File([blob], fileName, { type: 'image/jpeg' });
+};
+
+const TrainingFeedback = ({ scanId, predictedName }: { scanId?: string; predictedName: string }) => {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [correctName, setCorrectName] = useState(predictedName);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!scanId) return;
+    setIsSubmitting(true);
+    try {
+      await submitMedicineFeedback(scanId, isCorrect ? predictedName : correctName);
+      setIsSubmitted(true);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="glass-card p-6 rounded-3xl bg-green-500/10 border-green-500/20 flex items-center gap-4"
+      >
+        <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
+          <CheckCircle size={24} />
+        </div>
+        <div>
+          <h4 className="font-display text-lg text-foreground">Thank you for the training data!</h4>
+          <p className="text-sm text-muted-foreground">This scan will be used to improve future accuracy.</p>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <div className="glass-card p-6 rounded-3xl border border-dashed border-border/60 bg-secondary/5">
+      <div className="flex items-center gap-3 mb-4">
+        <Sparkles className="text-sacred-gold" size={20} />
+        <h4 className="font-medium text-foreground">Help us improve the scanner</h4>
+      </div>
+
+      {isCorrect === null ? (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">Was the prediction <span className="text-foreground font-bold">{predictedName}</span> correct?</p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setIsCorrect(true)}
+              className="flex-1 py-2 px-4 bg-green-500/10 text-green-600 rounded-xl hover:bg-green-500/20 transition-colors font-medium text-sm"
+            >
+              Yes, Perfect
+            </button>
+            <button
+              onClick={() => setIsCorrect(false)}
+              className="flex-1 py-2 px-4 bg-destructive/10 text-destructive rounded-xl hover:bg-destructive/20 transition-colors font-medium text-sm"
+            >
+              No, It's different
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {!isCorrect && (
+            <div>
+              <label className="text-xs text-muted-foreground uppercase font-bold mb-1 block">Specify Correct Name</label>
+              <input
+                type="text"
+                value={correctName}
+                onChange={(e) => setCorrectName(e.target.value)}
+                placeholder="Enter medicine name..."
+                className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary/20 outline-none"
+              />
+            </div>
+          )}
+          <div className="flex gap-3">
+            <button
+              onClick={() => setIsCorrect(null)}
+              className="py-2 px-4 border border-border rounded-xl text-muted-foreground hover:bg-secondary/50 transition-colors text-sm"
+            >
+              Back
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={isSubmitting || (!isCorrect && !correctName)}
+              className="flex-1 py-2 px-4 bg-primary text-primary-foreground rounded-xl shadow-lg hover:shadow-primary/20 transition-all font-bold text-sm flex items-center justify-center gap-2"
+            >
+              {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle size={16} />}
+              Confirm & Train
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const MedicineScanner = () => {
   const [activeTab, setActiveTab] = useState<'camera' | 'upload'>('camera');
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isCheckingCamera, setIsCheckingCamera] = useState(false);
+  const [isCameraReady, setIsCameraReady] = useState(false);
+  const [lastCapturedImage, setLastCapturedImage] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -34,19 +133,69 @@ const MedicineScanner = () => {
     };
   }, [activeTab]);
 
-  const startCamera = async () => {
+  const startCamera = async (forceBasic = false) => {
     try {
       setCameraError(null);
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
+      setIsCameraReady(false);
+      setIsCheckingCamera(true);
+      console.log('--- Resilient Camera Init ---');
+
+      const constraintOptions: MediaStreamConstraints[] = forceBasic
+        ? [{ video: true }]
+        : [
+          { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+          { video: { facingMode: 'environment' } },
+          { video: true }
+        ];
+
+      let stream: MediaStream | null = null;
+      let lastErr: any = null;
+
+      for (const constraints of constraintOptions) {
+        try {
+          console.log('Trying constraints:', JSON.stringify(constraints));
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (stream) break;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+
+      if (!stream) {
+        throw lastErr || new Error("No camera device found.");
+      }
+
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+
+      streamRef.current = stream;
+
+      // Wait for ref to be ready if it's not
+      if (!videoRef.current) {
+        console.warn('Video ref null, waiting for mount...');
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        streamRef.current = stream;
+        try {
+          await videoRef.current.play();
+          setIsCameraReady(true);
+          console.log('✓ Video playing');
+        } catch (e) {
+          console.error('Play error (muted fallback?):', e);
+          setIsCameraReady(true); // Force ready so they can try to capture
+        }
+      } else {
+        throw new Error("Video element not found in DOM");
       }
     } catch (error) {
-      setCameraError('Camera access denied. Please enable camera permissions.');
-      console.error('Camera error:', error);
+      console.error('Fatal Camera Error:', error);
+      const msg = error instanceof Error ? error.message : "Access Denied";
+      setCameraError(`Camera Error: ${msg}. Try refreshing or clicking below.`);
+    } finally {
+      setIsCheckingCamera(false);
     }
   };
 
@@ -59,33 +208,44 @@ const MedicineScanner = () => {
 
   // Capture photo and process
   const captureAndScan = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+    if (!videoRef.current || !canvasRef.current || !isCameraReady) return;
 
-    setIsScanning(true);
     try {
-      const context = canvasRef.current.getContext('2d');
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas.getContext('2d');
       if (!context) return;
 
-      // Draw video frame to canvas
-      canvasRef.current.width = videoRef.current.videoWidth;
-      canvasRef.current.height = videoRef.current.videoHeight;
-      context.drawImage(videoRef.current, 0, 0);
+      // Ensure video has actual dimensions
+      if (video.videoWidth === 0 || video.videoHeight === 0) {
+        throw new Error("Camera frame is not ready. Please wait.");
+      }
 
-      // Convert canvas to image
-      const imageData = canvasRef.current.toDataURL('image/png');
-      const file = await dataUrlToFile(imageData, 'medicine-capture.png');
-      await processMedicineImage(file);
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0);
+
+      // Show immediate preview
+      const previewData = canvas.toDataURL('image/jpeg', 0.8);
+      setLastCapturedImage(previewData);
+
+      // Convert to Blob and send
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          const file = blobToFile(blob, 'medicine-capture.jpg');
+          await processMedicineImage(file);
+        }
+      }, 'image/jpeg', 0.9);
+
     } catch (error) {
-      console.error('Scan error:', error);
+      console.error('Capture error:', error);
       setScanResult({
         response: {
           medicine_name: null,
           confidence: 0,
-          error: 'Error processing image',
+          error: error instanceof Error ? error.message : 'Capture failed',
         },
       });
-    } finally {
-      setIsScanning(false);
     }
   };
 
@@ -93,19 +253,26 @@ const MedicineScanner = () => {
   const processMedicineImage = async (file: File) => {
     try {
       setIsScanning(true);
+      setScanResult(null); // Clear previous results
       const response = await scanMedicine(file);
       setScanResult({
         response,
       });
+      if (response.error) {
+        console.warn('Medicine scanner warning:', response.error);
+      }
     } catch (error) {
       console.error('Medicine scan error:', error);
+      const errorMsg = error instanceof Error ? error.message : 'Could not reach analysis server';
       setScanResult({
         response: {
           medicine_name: null,
           confidence: 0,
-          error: error instanceof Error ? error.message : 'Could not scan medicine',
+          error: `${errorMsg}. Please ensure the backend server is running and Tesseract OCR is installed.`,
         },
       });
+    } finally {
+      setIsScanning(false);
     }
   };
 
@@ -120,6 +287,7 @@ const MedicineScanner = () => {
 
   const clearResult = () => {
     setScanResult(null);
+    setLastCapturedImage(null);
   };
 
   return (
@@ -169,40 +337,112 @@ const MedicineScanner = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="h-full flex flex-col relative"
+                  className="h-full flex flex-col"
                 >
-                  {cameraError ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center p-6 text-destructive">
-                      <AlertTriangle size={48} className="mb-4 opacity-80" />
-                      <p className="max-w-xs">{cameraError}</p>
-                    </div>
-                  ) : (
-                    <>
-                      <video
-                        ref={videoRef}
-                        autoPlay
-                        playsInline
-                        className="w-full h-full object-cover absolute inset-0"
-                      />
-                      <canvas ref={canvasRef} style={{ display: 'none' }} />
-                      {/* Elegant Scanning Overlay */}
-                      <div className="absolute inset-0 pointer-events-none">
-                        <div className="absolute inset-8 border-2 border-primary/40 rounded-xl">
-                          <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-primary rounded-tl-lg"></div>
-                          <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-primary rounded-tr-lg"></div>
-                          <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-primary rounded-bl-lg"></div>
-                          <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-primary rounded-br-lg"></div>
-                        </div>
-                        {isScanning && (
-                          <motion.div
-                            className="absolute left-8 right-8 h-0.5 bg-primary/80 blur-sm top-1/2"
-                            animate={{ top: ['10%', '90%', '10%'] }}
-                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  <div className="relative aspect-square md:aspect-video rounded-3xl overflow-hidden bg-black/40 border border-white/10 shadow-inner">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-500 ${(cameraError || isCheckingCamera || !isCameraReady) ? 'opacity-0' : 'opacity-100'}`}
+                    />
+
+                    {cameraError ? (
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center h-full text-center p-6 bg-black/80">
+                        <AlertTriangle size={48} className="mb-4 text-destructive opacity-80" />
+                        <p className="max-w-xs text-sm text-foreground mb-4 font-medium">{cameraError}</p>
+                        <button
+                          onClick={() => startCamera()}
+                          className="px-6 py-3 bg-primary text-primary-foreground rounded-xl mb-3 font-bold shadow-lg hover:scale-105 transition-transform"
+                        >
+                          Retry High Quality
+                        </button>
+                        <button
+                          onClick={() => startCamera(true)}
+                          className="text-xs text-primary underline font-medium hover:text-primary/80"
+                        >
+                          Try Standard Mode
+                        </button>
+                      </div>
+                    ) : isCheckingCamera ? (
+                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center h-full text-center p-6 bg-black/40 backdrop-blur-sm">
+                        <Loader2 size={48} className="mb-4 text-primary animate-spin" />
+                        <p className="max-w-xs text-sm text-muted-foreground animate-pulse mb-6 font-medium">Initializing Camera Hardware...</p>
+                        <button
+                          onClick={() => startCamera(true)}
+                          className="px-4 py-2 border border-primary/30 text-primary rounded-lg text-xs font-bold hover:bg-primary/20 transition-colors"
+                        >
+                          Skip Hardware Check
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {/* Standard UI Overlays */}
+                    {!cameraError && !isCheckingCamera && (
+                      <>
+                        {lastCapturedImage && isScanning && (
+                          <img
+                            src={lastCapturedImage}
+                            className="w-full h-full object-cover absolute inset-0 z-10 brightness-50 grayscale animate-pulse"
+                            alt="Captured"
                           />
                         )}
-                      </div>
-                    </>
-                  )}
+
+                        <div className="absolute inset-0 border-[2px] border-dashed border-white/20 m-8 rounded-2xl pointer-events-none z-10" />
+
+                        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center z-10">
+                          <div className="relative w-48 h-12">
+                            <div className="absolute inset-0 border-l-4 border-t-4 border-primary w-8 h-8 rounded-tl-xl" />
+                            <div className="absolute inset-0 border-r-4 border-t-4 border-primary w-8 h-8 rounded-tr-xl right-0" />
+                            <div className="absolute inset-0 border-l-4 border-b-4 border-primary w-8 h-8 rounded-bl-xl bottom-0" />
+                            <div className="absolute inset-0 border-r-4 border-b-4 border-primary w-8 h-8 rounded-br-xl right-0 bottom-0" />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="text-white text-[10px] uppercase tracking-widest font-bold bg-black/40 px-3 py-1 rounded-full backdrop-blur-md">
+                                Align medicine text here
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {isScanning && (
+                          <div className="absolute inset-0 bg-primary/10 z-10 animate-pulse pointer-events-none">
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Action Bar */}
+                  <div className="mt-6 p-2 space-y-4">
+                    <div className="flex items-center gap-3 p-3 bg-secondary/30 rounded-xl border border-border/50">
+                      <AlertTriangle size={16} className="text-sacred-gold shrink-0" />
+                      <p className="text-[11px] text-muted-foreground leading-tight">
+                        For best results, place medicine on a flat surface in good lighting and hold your phone steady.
+                      </p>
+                    </div>
+                    <button
+                      onClick={captureAndScan}
+                      disabled={isScanning}
+                      className={`btn-sacred w-full py-5 text-lg font-bold shadow-xl relative overflow-hidden group ${isScanning ? 'opacity-70' : ''}`}
+                    >
+                      {isScanning ? (
+                        <div className="flex items-center gap-2 justify-center">
+                          <Loader2 className="animate-spin" />
+                          <span className="animate-pulse">Analyzing Medicine...</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 justify-center">
+                          <Camera size={22} className="group-hover:scale-110 transition-transform" />
+                          {(!isCameraReady && !cameraError) ? 'Connecting Camera...' : 'Capture & Identify'}
+                        </div>
+                      )}
+                    </button>
+                  </div>
+                  <canvas ref={canvasRef} style={{ display: 'none' }} />
                 </motion.div>
               ) : (
                 <motion.div
@@ -229,31 +469,14 @@ const MedicineScanner = () => {
                     onChange={handleFileUpload}
                     style={{ display: 'none' }}
                   />
+                  {isScanning && (
+                    <div className="mt-6 w-full py-4 bg-background/80 backdrop-blur rounded-xl flex items-center justify-center gap-3 font-medium text-foreground border border-primary/20">
+                      <Loader2 className="animate-spin text-primary" /> Processing upload...
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
-
-            {/* Action Bar Overlay */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
-              {activeTab === 'camera' && (
-                <button
-                  onClick={captureAndScan}
-                  disabled={isScanning || !!cameraError}
-                  className="btn-sacred w-full py-4 text-lg font-bold shadow-xl"
-                >
-                  {isScanning ? (
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="animate-spin" /> Analyzing...
-                    </div>
-                  ) : 'Capture & Identify'}
-                </button>
-              )}
-              {activeTab === 'upload' && isScanning && (
-                <div className="w-full py-4 bg-background/80 backdrop-blur rounded-xl flex items-center justify-center gap-3 font-medium text-foreground">
-                  <Loader2 className="animate-spin text-primary" /> Processing upload...
-                </div>
-              )}
-            </div>
           </div>
         </motion.div>
 
@@ -262,6 +485,7 @@ const MedicineScanner = () => {
           <AnimatePresence mode="wait">
             {!scanResult ? (
               <motion.div
+                key="empty"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -277,6 +501,7 @@ const MedicineScanner = () => {
               </motion.div>
             ) : (
               <motion.div
+                key="results"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="space-y-6"
@@ -329,39 +554,46 @@ const MedicineScanner = () => {
                     <Leaf className="w-6 h-6 text-herbal" />
                     Natural Ayurvedic Alternatives
                   </h3>
-
-                  {scanResult.response.ayurvedic_remedies && scanResult.response.ayurvedic_remedies.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-4">
-                      {scanResult.response.ayurvedic_remedies.map((alt, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: i * 0.1 }}
-                          className="p-5 rounded-2xl bg-gradient-to-r from-herbal/5 to-transparent border border-herbal/10 hover:border-herbal/30 transition-all flex gap-4 group"
-                        >
-                          <div className="w-12 h-12 rounded-xl bg-herbal/10 flex items-center justify-center text-xl shadow-sm text-herbal font-display font-medium group-hover:bg-herbal group-hover:text-white transition-colors shrink-0">
-                            {i + 1}
+                  <div className="space-y-4">
+                    {scanResult.response.ayurvedic_remedies && scanResult.response.ayurvedic_remedies.length > 0 ? (
+                      scanResult.response.ayurvedic_remedies.map((alt, idx) => (
+                        <div key={idx} className="p-6 bg-secondary/20 rounded-2xl border border-border/40 hover:border-primary/30 transition-colors">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-display text-xl text-primary">{alt.name}</h4>
+                            <span className="text-[10px] px-2 py-1 bg-primary/10 text-primary rounded-full uppercase font-bold">Ayurvedic</span>
                           </div>
-                          <div>
-                            <h4 className="text-xl font-bold text-foreground mb-1">{alt.name}</h4>
-                            <p className="text-muted-foreground">{alt.usage}</p>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-4">
+                            <div>
+                              <span className="text-muted-foreground font-medium">Benefits:</span>
+                              <p className="text-foreground">{alt.benefits}</p>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground font-medium">Usage:</span>
+                              <p className="text-foreground">{alt.usage}</p>
+                            </div>
                           </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="p-8 text-center bg-secondary/20 rounded-2xl">
-                      <p className="text-muted-foreground">No specific alternatives found in database for this item.</p>
-                    </div>
-                  )}
+                          <div className="p-3 bg-background/40 rounded-lg text-xs border border-border/30">
+                            <p><span className="font-bold text-primary italic">Expert Tip:</span> {alt.expert_advice || alt.preparation}</p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-muted-foreground italic">No specific Ayurvedic alternatives found for this medicine.</p>
+                    )}
+                  </div>
                 </div>
+
+                {/* Training Feedback Section */}
+                <TrainingFeedback
+                  scanId={scanResult.response.scan_id}
+                  predictedName={scanResult.response.medicine_name || ''}
+                />
 
                 <button
                   onClick={clearResult}
-                  className="w-full py-4 rounded-xl border-2 border-dashed border-border text-muted-foreground font-medium hover:border-primary hover:text-primary transition-all uppercase tracking-widest text-sm"
+                  className="w-full py-4 text-sm text-muted-foreground hover:text-foreground transition-colors border border-dashed border-border rounded-xl"
                 >
-                  Scan Another Medicine
+                  Clear results and scan another
                 </button>
               </motion.div>
             )}
