@@ -23,3 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Data and archives
+archive*/
+backend/backend/data/
+backend/backend/venv/
+backend/backend/__pycache__/
+modified_files.txt
+status.txt

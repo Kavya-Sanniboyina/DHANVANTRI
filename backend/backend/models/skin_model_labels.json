@@ -1,7 +1,24 @@
 {
   "0": "Acne",
-  "1": "Eczema",
-  "2": "Healthy",
-  "3": "Melanoma",
-  "4": "Psoriasis"
+  "1": "Actinic_Keratosis",
+  "2": "Benign_tumors",
+  "3": "Bullous",
+  "4": "Candidiasis",
+  "5": "DrugEruption",
+  "6": "Eczema",
+  "7": "Infestations_Bites",
+  "8": "Lichen",
+  "9": "Lupus",
+  "10": "Moles",
+  "11": "Psoriasis",
+  "12": "Rosacea",
+  "13": "Seborrh_Keratoses",
+  "14": "SkinCancer",
+  "15": "Sun_Sunlight_Damage",
+  "16": "Tinea",
+  "17": "Unknown_Normal",
+  "18": "Vascular_Tumors",
+  "19": "Vasculitis",
+  "20": "Vitiligo",
+  "21": "Warts"
 }

@@ -1,7 +1,5 @@
 {
-  "0": "atrophic_glossitis",
-  "1": "fissured_tongue",
-  "2": "median_romboid_glossitis",
-  "3": "oral_candidiasis",
-  "4": "phelegmonous"
+  "0": "Healthy",
+  "1": "Red_Tongue",
+  "2": "White_Coating"
 }

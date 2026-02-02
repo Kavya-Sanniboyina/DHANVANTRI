@@ -107,6 +107,78 @@ class AyurvedicRemedyService:
                         "preparation": "N/A"
                     }
                 ],
+                "rosacea": [
+                    {
+                        "name": "Cooling Face Pack",
+                        "usage": "Apply sandalwood and rose water",
+                        "benefits": "Reduces redness and Pitta heat",
+                        "preparation": "Mix 1 tsp sandalwood powder with rose water"
+                    }
+                ],
+                "vitiligo": [
+                    {
+                        "name": "Bakuchi Oil",
+                        "usage": "Apply on white patches, expose to mild sun",
+                        "benefits": "Stimulates melanin production",
+                        "preparation": "Consult Vaidya for usage"
+                    }
+                ],
+                "warts": [
+                    {
+                        "name": "Dugdha (Fig Milk)",
+                        "usage": "Apply latex of banyan/fig leaf",
+                        "benefits": "Kshara karma (caustic action) to remove warts",
+                        "preparation": "Apply drop of white sap directly"
+                    }
+                ],
+                "tinea": [
+                    {
+                        "name": "Dadrughna Lepa",
+                        "usage": "Apply paste of Ringworm bush leaves",
+                        "benefits": "Specific for ringworm infection",
+                        "preparation": "Grind leaves with vinegar"
+                    }
+                ],
+                 "actinic_keratosis": [
+                    {
+                        "name": "Aloe Vera & Turmeric",
+                        "usage": "Apply gel mixed with turmeric",
+                        "benefits": "Soothes sun damaged skin",
+                        "preparation": "Fresh aloe gel + pinch of turmeric"
+                    }
+                ],
+                "skincancer": [
+                     {
+                        "name": "URGENT CONSULTATION REQUIRED",
+                        "usage": "Please visit an Oncologist immediately",
+                        "benefits": "Ayurveda can support immunity but primary treatment is medical",
+                        "preparation": "Do not rely on home remedies"
+                    }
+                ],
+                "benign_tumors": [
+                    {
+                        "name": "Kanchanara Guggulu",
+                        "usage": "Internal supplement",
+                        "benefits": "Reduces growths and swellings",
+                        "preparation": "Consult Vaidya"
+                    }
+                ],
+                "candidiasis": [
+                    {
+                        "name": "Neem Water Wash",
+                        "usage": "Wash area with neem water",
+                        "benefits": "Antifungal and cleansing",
+                        "preparation": "Boil neem leaves in water"
+                    }
+                ],
+                "vasculitis": [
+                    {
+                        "name": "Guduchi (Giloy)",
+                        "usage": "Take Giloy juice daily",
+                        "benefits": "Immunomodulator, reduces inflammation",
+                        "preparation": "Fresh juice or tablet"
+                    }
+                ],
                 "general": [
                     {
                         "name": "Neem & Turmeric Paste",
@@ -305,6 +377,34 @@ class AyurvedicRemedyService:
                         "usage": "Take internally and apply oil",
                         "benefits": "Nourishes hair and nails",
                         "preparation": "Amla powder: 1 tsp, Bhringraj oil: apply externally"
+                    }
+                ],
+                "onychomycosis": [
+                    {
+                        "name": "Neem Oil & Tea Tree",
+                        "usage": "Apply neem oil on affected nails",
+                        "benefits": "Potent antifungal (Krimighna) action",
+                        "preparation": "Apply pure neem oil 2-3 times daily"
+                    },
+                    {
+                        "name": "Turmeric-Garlic Paste",
+                        "usage": "Apply paste on nails",
+                        "benefits": "Antifungal, anti-inflammatory",
+                        "preparation": "Crush garlic, mix with turmeric and coconut oil"
+                    }
+                ],
+                "psoriasis": [
+                    {
+                        "name": "Panchatikta Ghrita",
+                        "usage": "Internal consumption and external application",
+                        "benefits": "Cleanses blood (Rakta shodhana), reduces scaling",
+                        "preparation": "Consult Vaidya for dosage"
+                    },
+                    {
+                        "name": "Coconut Oil & Kampillaka",
+                        "usage": "Massage nails daily",
+                        "benefits": "Reduces dryness and pitting",
+                        "preparation": "Mix Kampillaka powder in coconut oil"
                     }
                 ],
                 "fungal_infection": [
